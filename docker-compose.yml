@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: rippler-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rippler
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - rippler-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: rippler-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@rippler.com
+      PGADMIN_DEFAULT_PASSWORD: password123
+    ports:
+      - "8081:80"
+    depends_on:
+      - postgres
+    networks:
+      - rippler-network
+
+volumes:
+  postgres_data:
+
+networks:
+  rippler-network:
+    driver: bridge
